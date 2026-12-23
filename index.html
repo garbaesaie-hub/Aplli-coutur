@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Mon atelier</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0 auto;max-width:480px;padding:16px;background:#f2f5f9;color:#14213d}
@@ -20,7 +21,11 @@ li button{background:#a4262c;width:auto;padding:6px 12px}
   <input id="nom" placeholder="Nom du client" required>
   <input id="tel" type="tel" placeholder="Téléphone">
   <input id="mesures" placeholder="Mesures (poitrine, taille, hanches…)">
-  <input id="modele" placeholder="Modèle et prix">
+  <input id="modele" placeholder="Modèle">
+  <input id="prix" type="number" min="0" placeholder="Prix total (FCFA)">
+  <input id="avance" type="number" min="0" placeholder="Avance payée (FCFA)">
+  <label for="livraison">Date de livraison</label>
+  <input id="livraison" type="date">
   <button>Enregistrer le client</button>
 </form>
 <ul id="liste"></ul>
@@ -28,12 +33,17 @@ li button{background:#a4262c;width:auto;padding:6px 12px}
 let clients = [];
 try { clients = JSON.parse(localStorage.getItem('clients')) || []; } catch (e) {}
 const champ = id => document.getElementById(id);
+const noms = ['nom','tel','mesures','modele','prix','avance','livraison'];
 
 function afficher() {
   champ('liste').innerHTML = '';
   clients.forEach((c, i) => {
+    const lignes = [c.nom, c.tel, c.mesures, c.modele];
+    if (c.prix) lignes.push('Prix : ' + c.prix + ' FCFA', 'Avance : ' + (c.avance || 0) + ' FCFA', 'Reste : ' + (c.prix - (c.avance || 0)) + ' FCFA');
+    else if (c.avance) lignes.push('Avance : ' + c.avance + ' FCFA');
+    if (c.livraison) lignes.push('Livraison : ' + c.livraison.split('-').reverse().join('/'));
     const li = document.createElement('li');
-    li.textContent = [c.nom, c.tel, c.mesures, c.modele].filter(Boolean).join('\n') + '\n';
+    li.textContent = lignes.filter(Boolean).join('\n') + '\n';
     const b = document.createElement('button');
     b.textContent = 'Supprimer';
     b.onclick = () => {
@@ -52,7 +62,9 @@ function sauver() {
 
 champ('f').onsubmit = e => {
   e.preventDefault();
-  clients.unshift({nom: champ('nom').value, tel: champ('tel').value, mesures: champ('mesures').value, modele: champ('modele').value});
+  const c = {};
+  noms.forEach(n => c[n] = champ(n).value);
+  clients.unshift(c);
   e.target.reset();
   sauver();
 };
