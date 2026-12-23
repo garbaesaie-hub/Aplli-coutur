@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon atelier</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0 auto;max-width:480px;padding:16px;background:#f2f5f9;color:#14213d}
+h1{border-bottom:4px dashed #e0a100;padding-bottom:8px}
+input,button{box-sizing:border-box;width:100%;padding:12px;margin:4px 0;font-size:16px;border-radius:6px;border:1px solid #9aa7b8}
+button{background:#14213d;color:#fff;border:0}
+li{background:#fff;padding:12px;margin:8px 0;list-style:none;border-left:4px solid #e0a100;white-space:pre-line}
+ul{padding:0}
+li button{background:#a4262c;width:auto;padding:6px 12px}
+</style>
+</head>
+<body>
+<h1>Mon atelier</h1>
+<form id="f">
+  <input id="nom" placeholder="Nom du client" required>
+  <input id="tel" type="tel" placeholder="Téléphone">
+  <input id="mesures" placeholder="Mesures (poitrine, taille, hanches…)">
+  <input id="modele" placeholder="Modèle et prix">
+  <button>Enregistrer le client</button>
+</form>
+<ul id="liste"></ul>
+<script>
+let clients = [];
+try { clients = JSON.parse(localStorage.getItem('clients')) || []; } catch (e) {}
+const champ = id => document.getElementById(id);
+
+function afficher() {
+  champ('liste').innerHTML = '';
+  clients.forEach((c, i) => {
+    const li = document.createElement('li');
+    li.textContent = [c.nom, c.tel, c.mesures, c.modele].filter(Boolean).join('\n') + '\n';
+    const b = document.createElement('button');
+    b.textContent = 'Supprimer';
+    b.onclick = () => {
+      if (confirm('Supprimer ' + c.nom + ' ?')) { clients.splice(i, 1); sauver(); }
+    };
+    li.appendChild(b);
+    champ('liste').appendChild(li);
+  });
+}
+
+function sauver() {
+  try { localStorage.setItem('clients', JSON.stringify(clients)); }
+  catch (e) { alert("L'enregistrement a échoué sur ce téléphone."); }
+  afficher();
+}
+
+champ('f').onsubmit = e => {
+  e.preventDefault();
+  clients.unshift({nom: champ('nom').value, tel: champ('tel').value, mesures: champ('mesures').value, modele: champ('modele').value});
+  e.target.reset();
+  sauver();
+};
+
+afficher();
+</script>
+</body>
+</html>
